@@ -3,42 +3,59 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { AddToKartDTO } from 'src/dto/add-to-cart.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { AddToKartDTO } from 'src/dto/add-to-cart.dto';
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  async addToCart(userId, product: AddToKartDTO) {
+  // Agregar producto al carrito
+  async addToCart(userId: number, product: AddToKartDTO) {
+    const { productId, quantity } = product;
+
+    const existProduct = await this.prisma.product.findUnique({
+      where: { id: productId },
+    });
+
+    if (!existProduct) {
+      throw new NotFoundException('Producto actualmente no disponible');
+    }
+
     try {
-      const { productId, quantity } = product;
-      const existProduct = await this.prisma.product.findUnique({
-        where: { id: productId },
+      const cart = await this.prisma.cart.upsert({
+        where: { userId },
+        update: {
+          items: { create: { productId, quantity } },
+        },
+        create: {
+          userId,
+          items: { create: { productId, quantity } },
+        },
       });
-      if (!existProduct) {
-        throw new NotFoundException('producto actualmente no disponible');
-      }
-      this.prisma.cart.create({
-        data: { userId, items: { create: { productId, quantity } } },
-      });
-      return `el producto con el id ${productId} ah sido agregado corectamente al carrito de ${userId}`;
+
+      return `El producto con id ${productId} ha sido agregado correctamente al carrito del usuario ${userId}`;
     } catch (error) {
-      if (error instanceof NotFoundException) {
-        return error;
-      }
-      throw new InternalServerErrorException('error al guardar el producto');
+      console.error(error);
+      throw new InternalServerErrorException(
+        'Error al guardar el producto en el carrito',
+      );
     }
   }
 
-  async getUserCart(userId) {
+  // Obtener carrito del usuario
+  async getUserCart(userId: number) {
     try {
-      return await this.prisma.cart.findMany({ where: { userId } });
+      const cart = await this.prisma.cart.findUnique({
+        where: { userId },
+        include: { items: true }, // Incluye los productos del carrito
+      });
+
+      return cart || { items: [] };
     } catch (error) {
-      console.log(userId);
-      console.log(error);
+      console.error(error);
       throw new InternalServerErrorException(
-        'error al obtener el carro de productos',
+        'Error al obtener el carrito del usuario',
       );
     }
   }

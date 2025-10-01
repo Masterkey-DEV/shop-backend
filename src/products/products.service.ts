@@ -43,15 +43,21 @@ export class ProductService {
 
   async findOne(id: number) {
     try {
-      return await this.prisma.product.findUnique({
+      const product = await this.prisma.product.findUnique({
         where: { id },
         include: {
           images: true,
           category: true,
         },
       });
+      if (!product) {
+        throw new NotFoundException('el producto solicitado no existe');
+      }
+      return product;
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      if (e instanceof NotFoundException) {
+        return e;
+      } else if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === 'P2025') {
           throw new NotFoundException(
             'el producto solicitado ya no se encuentra disponible',
@@ -172,7 +178,6 @@ export class ProductService {
       const deleted = await this.prisma.product.delete({ where: { id } });
       return deleted;
     } catch (e) {
-      console.log(e);
       if (e instanceof Prisma.PrismaClientKnownRequestError) {
         if (e.code === 'P2025') {
           throw new NotFoundException(`el producto con el ${id} no existe`);

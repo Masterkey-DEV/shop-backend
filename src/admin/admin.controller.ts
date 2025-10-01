@@ -36,7 +36,7 @@ export class AdminController {
     return this.productServices.create(dto);
   }
 
-  @Put()
+  @Put('product')
   updateProduct(
     @Param(ParseIntPipe) id: number,
     @Body() update: UpdateProductDto,
@@ -44,7 +44,7 @@ export class AdminController {
     return this.productServices.update(update);
   }
 
-  @Delete(':id')
+  @Delete('product/:id')
   deleteProduct(@Param('id', ParseIntPipe) id: number) {
     return this.productServices.delete(id);
   }

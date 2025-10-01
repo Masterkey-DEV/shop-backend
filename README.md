@@ -11,6 +11,8 @@ Los modelos definidos en `schema.prisma` son:
 - `Image`  
 - `Order`  
 - `OrderItems`  
+- `Cart`  
+- `CartItem`  
 
 ---
 
@@ -25,8 +27,12 @@ Para representar relaciones:
 
 - `User` -> `UserRole`  
 - `User` ---> `Order`  
+- `User` -> `Cart`  
+- `Cart` ---> `CartItem`  
+- `CartItem` -> `Product`  
 - `Product` ---> `Image`  
 - `Product` <--> `Category`  
+- `Product` ---> `OrderItems`  
 - `Order` ---> `OrderItems`  
 - `OrderItems` -> `Product`  
 
@@ -38,6 +44,7 @@ Para representar relaciones:
 Campos requeridos para crear un usuario:  
 - `firstName` – nombre  
 - `lastName` – apellido  
+- `userName` – nombre de usuario (único)  
 - `email` – correo electrónico (único)  
 - `password` – contraseña  
 
@@ -68,6 +75,16 @@ Campos requeridos para crear un ítem dentro de una orden:
 - `productId` – producto seleccionado  
 - `quantity` – cantidad solicitada  
 
+### Cart
+Campos requeridos para crear un carrito:  
+- `userId` – usuario al que pertenece (único por usuario)  
+
+### CartItem
+Campos requeridos para crear un ítem dentro de un carrito:  
+- `cartId` – carrito al que pertenece  
+- `productId` – producto agregado  
+- `quantity` – cantidad solicitada  
+
 ---
 
 ## Notas y convenciones
@@ -75,19 +92,11 @@ Campos requeridos para crear un ítem dentro de una orden:
 - Los campos `createdAt` y `updatedAt` son automáticos en todas las entidades que los incluyen.  
 - Las relaciones N:M (`Product` <--> `Category`) se manejan de forma **implícita**: Prisma crea la tabla intermedia automáticamente.  
 - Si en el futuro se necesitan metadatos en la relación (por ejemplo, prioridad de producto dentro de categoría), deberá pasarse a una relación **explícita** (`ProductCategory`).  
+- Cada usuario solo puede tener **un carrito activo** (`User` -> `Cart`).  
+- La tabla `CartItem` funciona como una tabla intermedia con datos adicionales (`quantity`).  
 
 ---
 
-
-
-# Hecho
-- schema de la db
-- 
-
 # Por hacer
-1. autenticacion
-2. 
-3. 
-
-
-
+1. Controladores y servicio de compras.  
+2. Sistema de órdenes.  

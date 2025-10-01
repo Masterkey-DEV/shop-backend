@@ -1,24 +1,23 @@
-import { Controller, Post, Body, Get, Request } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Req } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { AddToKartDTO } from 'src/dto/add-to-cart.dto';
-import { UsersGuard } from 'src/common/guards/user.guard';
-
+import { GetUser } from 'src/common/decorators/get-user.decorator';
+import { AuthGuard } from '@nestjs/passport';
+import { Request } from 'express';
 @Controller('user')
-@UseGuards(JwtAuthGuard, UsersGuard)
+@UseGuards(AuthGuard('jwt')) // Protege todas las rutas
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
   @Post('cart')
-  @UseGuards(JwtAuthGuard)
-  async addToCart(@Request() req, @Body() product: AddToKartDTO) {
-    const { userId } = req;
+  async addToCart(@Req() req, @Body() product: AddToKartDTO) {
+    const { userId } = req.user;
     return this.usersService.addToCart(userId, product);
   }
 
   @Get('cart')
-  getUserCart(@Request() req) {
-    const { userId } = req;
+  async getUserCart(@Req() req) {
+    const { userId } = req.user;
     return this.usersService.getUserCart(userId);
   }
 }
